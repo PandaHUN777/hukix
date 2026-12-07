@@ -1667,6 +1667,28 @@ class TestSiteCheck(unittest.TestCase):
             "</head><body><h1>Only</h1></body></html>")
         self.assertEqual(la.check_site(self.tmp, "clean"), [])
 
+    def test_meta_parser_accepts_valid_attribute_syntax(self):
+        cases = (
+            ('<meta name="description" content="Normal">', {"description": "Normal"}),
+            ('<meta content="Reversed" name="description">', {"description": "Reversed"}),
+            ("<meta name='description' content='Single quotes'>", {"description": "Single quotes"}),
+            ('<META content="A &amp; B" PROPERTY="OG:Description"/>', {"og:description": "A & B"}),
+            ('<meta name="description" content="A > B">', {"description": "A > B"}),
+            ('<!-- <meta name="description" content="Comment only"> -->', {}),
+        )
+        for tag, expected in cases:
+            with self.subTest(tag=tag):
+                self.assertEqual(la._meta_map(tag), expected)
+
+    def test_site_check_does_not_flag_a_valid_description(self):
+        clean = Path(self.tmp) / "meta-syntax"
+        clean.mkdir()
+        (clean / "index.html").write_text(
+            "<html><head><title>Only</title>"
+            "<meta content='Valid description.' name='description'>"
+            "</head><body><h1>Only</h1></body></html>", encoding="utf-8")
+        self.assertEqual(la.check_site(self.tmp, "meta-syntax"), [])
+
     def test_tool_output(self):
         out = la.run_tool(self.ctx, "site_check", {})
         self.assertIn("7 finding(s)", out)

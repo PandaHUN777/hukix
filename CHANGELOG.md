@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix missing descriptions in site checks and site info when meta tags use
+  a different attribute order or single quotes (#130).
 - Skill-authoring guide (fixes #78). `docs/writing-skills.md` explains
   the SKILL.md format (frontmatter fields, folder vs flat layouts,
   supporting files), when the model loads a skill vs when the user runs
